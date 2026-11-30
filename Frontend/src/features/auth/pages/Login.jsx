@@ -23,6 +23,7 @@ const Login = () => {
         const result = await handleLogin({ email, password })
         setSubmitting(false)
         if (result.ok) navigate('/')
+        else if (result.needsVerification) navigate(`/verify-email?email=${encodeURIComponent(result.email || email)}`)
         else setError(result.message)
     }
 
@@ -38,6 +39,7 @@ const Login = () => {
             <form onSubmit={handleSubmit} className="auth-form">
                 <Field id="email" label="Email address" icon="mail" type="email" value={email} onChange={setEmail} autoComplete="email" />
                 <Field id="password" label="Password" icon="lock" type="password" value={password} onChange={setPassword} autoComplete="current-password" />
+                <Link className="auth-forgot" to={`/forgot-password${email ? `?email=${encodeURIComponent(email)}` : ''}`}>Forgot password?</Link>
                 {error && <p key={error} className="auth-error" role="alert">{error}</p>}
                 <button className="button primary-button block" disabled={submitting}>
                     {submitting ? <><span className="spinner" /> Logging in…</> : <>Log in <Icon name="arrowRight" size={16} /></>}

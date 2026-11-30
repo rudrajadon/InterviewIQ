@@ -1,6 +1,6 @@
 import { useContext, useEffect } from "react";
 import { AuthContext } from "../auth.context";
-import { login, register, logout, getMe } from "../services/auth.api";
+import { login, register, logout, getMe, verifyEmail, resetPassword } from "../services/auth.api";
 
 
 
@@ -9,41 +9,34 @@ export const useAuth = () => {
     const context = useContext(AuthContext)
     const { user, setUser, loading, setLoading } = context
 
-
-    // Both return { ok, message } so the form can show what went wrong.
-    const handleLogin = async ({ email, password }) => {
+    // Every action returns { ok, message, needsVerification?, email? } so the
+    // page can show what went wrong or move to the code step.
+    const run = async (call) => {
         setLoading(true)
         try {
-            const data = await login({ email, password })
-            setUser(data.user)
-            return { ok: true }
+            const data = await call()
+            if (data?.user) setUser(data.user)
+            return { ok: true, ...data }
         } catch (err) {
-            return { ok: false, message: err.message }
+            return { ok: false, message: err.message, needsVerification: err.needsVerification, email: err.email }
         } finally {
             setLoading(false)
         }
     }
 
-    const handleRegister = async ({ username, email, password }) => {
-        setLoading(true)
-        try {
-            const data = await register({ username, email, password })
-            setUser(data.user)
-            return { ok: true }
-        } catch (err) {
-            return { ok: false, message: err.message }
-        } finally {
-            setLoading(false)
-        }
-    }
+    const handleLogin = ({ email, password }) => run(() => login({ email, password }))
+
+    const handleRegister = ({ username, email, password }) => run(() => register({ username, email, password }))
+
+    const handleVerify = ({ email, code }) => run(() => verifyEmail({ email, code }))
+
+    const handleReset = ({ email, code, password }) => run(() => resetPassword({ email, code, password }))
 
     const handleLogout = async () => {
         setLoading(true)
         try {
-            const data = await logout()
+            await logout()
             setUser(null)
-        } catch (err) {
-
         } finally {
             setLoading(false)
         }
@@ -65,5 +58,5 @@ export const useAuth = () => {
 
     }, [])
 
-    return { user, loading, handleRegister, handleLogin, handleLogout }
+    return { user, loading, handleRegister, handleLogin, handleVerify, handleReset, handleLogout }
 }
