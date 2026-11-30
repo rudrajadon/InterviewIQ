@@ -4,6 +4,7 @@ import "../auth.form.scss"
 import { useAuth } from '../hooks/useAuth'
 import AuthShell from '../components/AuthShell'
 import Field from '../components/Field'
+import VerifyStep from '../components/VerifyStep'
 import { Icon, PageLoader } from '../../../components/ui'
 
 const Login = () => {
@@ -15,6 +16,7 @@ const Login = () => {
     const [ password, setPassword ] = useState("")
     const [ error, setError ] = useState("")
     const [ submitting, setSubmitting ] = useState(false)
+    const [ pendingEmail, setPendingEmail ] = useState("")
 
     const handleSubmit = async (e) => {
         e.preventDefault()
@@ -23,8 +25,12 @@ const Login = () => {
         const result = await handleLogin({ email, password })
         setSubmitting(false)
         if (result.ok) navigate('/')
-        else if (result.needsVerification) navigate(`/verify-email?email=${encodeURIComponent(result.email || email)}`)
+        else if (result.needsVerification) setPendingEmail(result.email || email.trim().toLowerCase())
         else setError(result.message)
+    }
+
+    if (pendingEmail) {
+        return <VerifyStep email={pendingEmail} onBack={() => { setPendingEmail(""); setPassword("") }} backLabel="Back to log in" />
     }
 
     if (loading && !submitting) return <PageLoader label="Checking your session…" />

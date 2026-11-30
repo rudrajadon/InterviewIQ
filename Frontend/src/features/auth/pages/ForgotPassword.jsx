@@ -21,6 +21,7 @@ const ForgotPassword = () => {
     const [ code, setCode ] = useState("")
     const [ attempt, setAttempt ] = useState(0)
     const [ password, setPassword ] = useState("")
+    const [ confirm, setConfirm ] = useState("")
     const [ error, setError ] = useState("")
     const [ notice, setNotice ] = useState("")
     const [ submitting, setSubmitting ] = useState(false)
@@ -49,6 +50,7 @@ const ForgotPassword = () => {
         setNotice("")
         const problem = passwordProblem(password)
         if (problem) return setError(problem)
+        if (password !== confirm) return setError("The two passwords don't match.")
         if (code.length !== 6) return setError("Enter the 6-digit code from the email.")
         setSubmitting(true)
         const result = await handleReset({ email, code, password })
@@ -100,6 +102,7 @@ const ForgotPassword = () => {
             <form onSubmit={reset} className="auth-form">
                 <CodeInput key={attempt} onChange={setCode} disabled={submitting} invalid={Boolean(error) && /code/i.test(error)} />
                 <Field id="password" label="New password" icon="lock" type="password" value={password} onChange={setPassword} autoComplete="new-password" />
+                <Field id="confirm" label="Confirm new password" icon="lock" type="password" value={confirm} onChange={setConfirm} autoComplete="new-password" />
                 {error && <p key={error} className="auth-error" role="alert">{error}</p>}
                 {notice && <p className="auth-notice" role="status">{notice}</p>}
                 <button className="button primary-button block" disabled={submitting}>

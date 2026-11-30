@@ -37,5 +37,25 @@
       "source": "/interviewiq/:path((?!assets/).*)",
       "destination": "/interviewiq/index.html"
     }
+  ],
+  "headers": [
+    {
+      "source": "/interviewiq/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/interviewiq/((?!assets/).*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    }
   ]
 }
