@@ -23,4 +23,6 @@ export const router = createBrowserRouter([
         path:"/interview/:interviewId",
         element: <Protected><Interview /></Protected>
     }
-])
+], {
+    basename: import.meta.env.BASE_URL.replace(/\/$/, "") || "/"
+})

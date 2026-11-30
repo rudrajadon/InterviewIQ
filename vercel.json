@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/index.js": { "memory": 2048, "maxDuration": 120 }
+  },
+  "redirects": [
+    { "source": "/", "destination": "/interviewiq/", "permanent": false },
+    { "source": "/interviewiq", "destination": "/interviewiq/", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/interviewiq/api/:path*", "destination": "/api/index" },
+    { "source": "/api/:path*", "destination": "/api/index" },
+    { "source": "/interviewiq/:path((?!assets/).*)", "destination": "/interviewiq/index.html" }
+  ]
+}

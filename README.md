@@ -174,3 +174,16 @@ For questions or feedback, please open an issue on GitHub.
 ---
 
 Made with ❤️ by Rudra Jadon
+
+## 🚀 Deployment (rudrajadon.in/interviewiq)
+
+The repository root is a Vercel project:
+
+- `npm run build` builds `Frontend/` with Vite (base `/interviewiq/`) into `dist/interviewiq`.
+- `api/index.js` runs the Express app from `Backend/` as one serverless function, reachable at `/interviewiq/api/*` (same origin as the site, so the login cookie just works).
+- Resume PDFs use `puppeteer-core` with `@sparticuz/chromium` on Vercel and regular `puppeteer` locally.
+- The portfolio (rudrajadon.in) rewrites `/interviewiq/*` to this project.
+
+Environment variables to set in the Vercel project (never commit them): `MONGO_URI`, `JWT_SECRET`, `GOOGLE_GENAI_API_KEY`. Optional: `CORS_ORIGIN` (comma-separated, only needed when the frontend runs on another origin; defaults to `http://localhost:5173`).
+
+Local development is unchanged: `cd Backend && npm install && npm run dev`, and `cd Frontend && npm install && npm run dev`.
