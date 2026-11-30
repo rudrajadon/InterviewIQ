@@ -1,4 +1,13 @@
-const pdfParse = require("pdf-parse")
+/* pdf-parse (pdf.js) needs these browser globals; on serverless hosts they come from @napi-rs/canvas */
+function loadPdfParse() {
+    if (typeof globalThis.DOMMatrix === "undefined") {
+        const canvas = require("@napi-rs/canvas")
+        for (const name of [ "DOMMatrix", "ImageData", "Path2D" ]) {
+            if (typeof globalThis[name] === "undefined" && canvas[name]) globalThis[name] = canvas[name]
+        }
+    }
+    return require("pdf-parse")
+}
 const { generateInterviewReport, generateResumePdf } = require("../services/ai.service")
 const interviewReportModel = require("../models/interviewReport.model")
 
@@ -14,6 +23,7 @@ async function generateInterViewReportController(req, res) {
         return res.status(400).json({ message: "Please upload your resume as a PDF." })
     }
 
+    const pdfParse = loadPdfParse()
     const resumeContent = await (new pdfParse.PDFParse(Uint8Array.from(req.file.buffer))).getText()
     const { selfDescription, jobDescription } = req.body
 

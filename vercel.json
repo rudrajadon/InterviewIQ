@@ -3,15 +3,35 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
-    "api/index.js": { "maxDuration": 120 }
+    "api/index.js": {
+      "maxDuration": 120,
+      "includeFiles": "{node_modules/pdf-parse/dist/**,node_modules/pdfjs-dist/legacy/build/**,node_modules/@napi-rs/**,node_modules/@sparticuz/chromium/bin/**}"
+    }
   },
   "redirects": [
-    { "source": "/", "destination": "/interviewiq/", "permanent": false },
-    { "source": "/interviewiq", "destination": "/interviewiq/", "permanent": false }
+    {
+      "source": "/",
+      "destination": "/interviewiq/",
+      "permanent": false
+    },
+    {
+      "source": "/interviewiq",
+      "destination": "/interviewiq/",
+      "permanent": false
+    }
   ],
   "rewrites": [
-    { "source": "/interviewiq/api/:path*", "destination": "/api/index" },
-    { "source": "/api/:path*", "destination": "/api/index" },
-    { "source": "/interviewiq/:path((?!assets/).*)", "destination": "/interviewiq/index.html" }
+    {
+      "source": "/interviewiq/api/:path*",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/interviewiq/:path((?!assets/).*)",
+      "destination": "/interviewiq/index.html"
+    }
   ]
 }
