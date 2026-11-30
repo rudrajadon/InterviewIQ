@@ -11,8 +11,8 @@ try {
 module.exports = (req, res) => {
     if (loadError) {
         res.statusCode = 500
-        res.setHeader("content-type", "text/plain")
-        return res.end("API failed to start: " + String(loadError && loadError.stack || loadError).slice(0, 1500))
+        res.setHeader("content-type", "application/json")
+        return res.end(JSON.stringify({ message: "The API failed to start. Check the function logs." }))
     }
     return app(req, res)
 }
