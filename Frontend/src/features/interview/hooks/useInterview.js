@@ -23,6 +23,10 @@ export const useInterview = () => {
             setReport(response.interviewReport)
         } catch (error) {
             console.log(error)
+            const message = error?.response?.data?.message
+                || (error?.response?.status === 413 ? "That file is too large. Please upload a PDF under 3 MB." : null)
+                || "Could not generate the report. Please try again."
+            throw new Error(message)
         } finally {
             setLoading(false)
         }
@@ -41,7 +45,7 @@ export const useInterview = () => {
         } finally {
             setLoading(false)
         }
-        return response.interviewReport
+        return response?.interviewReport ?? null
     }
 
     const getReports = async () => {
@@ -56,7 +60,7 @@ export const useInterview = () => {
             setLoading(false)
         }
 
-        return response.interviewReports
+        return response?.interviewReports ?? []
     }
 
     const getResumePdf = async (interviewReportId) => {

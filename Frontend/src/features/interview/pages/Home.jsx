@@ -8,14 +8,54 @@ const Home = () => {
     const { loading, generateReport,reports } = useInterview()
     const [ jobDescription, setJobDescription ] = useState("")
     const [ selfDescription, setSelfDescription ] = useState("")
+    const [ resumeFile, setResumeFile ] = useState(null)
+    const [ dragging, setDragging ] = useState(false)
+    const [ error, setError ] = useState("")
     const resumeInputRef = useRef()
 
     const navigate = useNavigate()
 
+    const MAX_RESUME_BYTES = 3 * 1024 * 1024
+
+    const pickResume = (file) => {
+        if (!file) return
+        const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name)
+        if (!isPdf) {
+            setResumeFile(null)
+            setError("Please upload your resume as a PDF file.")
+            return
+        }
+        if (file.size > MAX_RESUME_BYTES) {
+            setResumeFile(null)
+            setError("That PDF is larger than 3 MB. Please upload a smaller file.")
+            return
+        }
+        setError("")
+        setResumeFile(file)
+    }
+
+    const handleDrop = (e) => {
+        e.preventDefault()
+        setDragging(false)
+        pickResume(e.dataTransfer.files[ 0 ])
+    }
+
     const handleGenerateReport = async () => {
-        const resumeFile = resumeInputRef.current.files[ 0 ]
-        const data = await generateReport({ jobDescription, selfDescription, resumeFile })
-        navigate(`/interview/${data._id}`)
+        if (!jobDescription.trim()) {
+            setError("Please paste the job description first.")
+            return
+        }
+        if (!resumeFile && !selfDescription.trim()) {
+            setError("Please upload your resume (PDF) or write a short self-description.")
+            return
+        }
+        setError("")
+        try {
+            const data = await generateReport({ jobDescription, selfDescription, resumeFile })
+            navigate(`/interview/${data._id}`)
+        } catch (err) {
+            setError(err.message || "Could not generate the report. Please try again.")
+        }
     }
 
     if (loading) {
@@ -75,13 +115,18 @@ const Home = () => {
                                 Upload Resume
                                 <span className='badge badge--best'>Best Results</span>
                             </label>
-                            <label className='dropzone' htmlFor='resume'>
+                            <label
+                                className={`dropzone${dragging ? ' dropzone--active' : ''}${resumeFile ? ' dropzone--filled' : ''}`}
+                                htmlFor='resume'
+                                onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
+                                onDragLeave={() => setDragging(false)}
+                                onDrop={handleDrop}>
                                 <span className='dropzone__icon'>
                                     <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 16 12 12 8 16" /><line x1="12" y1="12" x2="12" y2="21" /><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3" /></svg>
                                 </span>
-                                <p className='dropzone__title'>Click to upload or drag &amp; drop</p>
-                                <p className='dropzone__subtitle'>PDF or DOCX (Max 5MB)</p>
-                                <input ref={resumeInputRef} hidden type='file' id='resume' name='resume' accept='.pdf,.docx' />
+                                <p className='dropzone__title'>{resumeFile ? resumeFile.name : 'Click to upload or drag & drop'}</p>
+                                <p className='dropzone__subtitle'>{resumeFile ? `${(resumeFile.size / 1024).toFixed(0)} KB · click to change` : 'PDF only (max 3 MB)'}</p>
+                                <input ref={resumeInputRef} hidden type='file' id='resume' name='resume' accept='application/pdf,.pdf' onChange={(e) => pickResume(e.target.files[ 0 ])} />
                             </label>
                         </div>
 
@@ -111,6 +156,7 @@ const Home = () => {
                 </div>
 
                 {/* Card Footer */}
+                {error && <p className='form-error' role='alert'>{error}</p>}
                 <div className='interview-card__footer'>
                     <span className='footer-info'>AI-Powered Strategy Generation &bull; Approx 30s</span>
                     <button

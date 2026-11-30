@@ -19,23 +19,40 @@ const interviewReportModel = require("../models/interviewReport.model")
  */
 async function generateInterViewReportController(req, res) {
 
-    if (!req.file) {
-        return res.status(400).json({ message: "Please upload your resume as a PDF." })
+    const { selfDescription = "", jobDescription = "" } = req.body
+
+    if (!jobDescription.trim()) {
+        return res.status(400).json({ message: "Please paste the job description." })
     }
 
-    const pdfParse = loadPdfParse()
-    const resumeContent = await (new pdfParse.PDFParse(Uint8Array.from(req.file.buffer))).getText()
-    const { selfDescription, jobDescription } = req.body
+    if (!req.file && !selfDescription.trim()) {
+        return res.status(400).json({ message: "Please upload your resume (PDF) or write a short self-description." })
+    }
+
+    let resumeText = ""
+    if (req.file) {
+        if (req.file.mimetype !== "application/pdf") {
+            return res.status(400).json({ message: "Please upload your resume as a PDF file." })
+        }
+        try {
+            const pdfParse = loadPdfParse()
+            const parsed = await (new pdfParse.PDFParse(Uint8Array.from(req.file.buffer))).getText()
+            resumeText = parsed.text
+        } catch (err) {
+            console.error("Could not read resume PDF", err)
+            return res.status(400).json({ message: "Could not read that PDF. Please try another file." })
+        }
+    }
 
     const interViewReportByAi = await generateInterviewReport({
-        resume: resumeContent.text,
+        resume: resumeText,
         selfDescription,
         jobDescription
     })
 
     const interviewReport = await interviewReportModel.create({
         user: req.user.id,
-        resume: resumeContent.text,
+        resume: resumeText,
         selfDescription,
         jobDescription,
         ...interViewReportByAi
