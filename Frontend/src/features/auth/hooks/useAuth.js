@@ -10,13 +10,15 @@ export const useAuth = () => {
     const { user, setUser, loading, setLoading } = context
 
 
+    // Both return { ok, message } so the form can show what went wrong.
     const handleLogin = async ({ email, password }) => {
         setLoading(true)
         try {
             const data = await login({ email, password })
             setUser(data.user)
+            return { ok: true }
         } catch (err) {
-
+            return { ok: false, message: err.message }
         } finally {
             setLoading(false)
         }
@@ -27,8 +29,9 @@ export const useAuth = () => {
         try {
             const data = await register({ username, email, password })
             setUser(data.user)
+            return { ok: true }
         } catch (err) {
-
+            return { ok: false, message: err.message }
         } finally {
             setLoading(false)
         }
@@ -52,7 +55,7 @@ export const useAuth = () => {
             try {
 
                 const data = await getMe()
-                setUser(data.user)
+                setUser(data?.user ?? null)
             } catch (err) { } finally {
                 setLoading(false)
             }
