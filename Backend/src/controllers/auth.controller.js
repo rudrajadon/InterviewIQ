@@ -128,13 +128,19 @@ async function logoutUserController(req, res) {
 
 /**
  * @name getMeController
- * @description get the current logged in user details.
- * @access private
+ * @description get the current logged in user details, or user: null when signed out.
+ * @access public
  */
 async function getMeController(req, res) {
 
-    const user = await userModel.findById(req.user.id)
+    const user = req.user ? await userModel.findById(req.user.id) : null
 
+    if (!user) {
+        return res.status(200).json({
+            message: "Not signed in",
+            user: null
+        })
+    }
 
 
     res.status(200).json({

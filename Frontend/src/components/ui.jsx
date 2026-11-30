@@ -36,16 +36,6 @@ export const Icon = ({ name, size = 18, strokeWidth = 2, ...rest }) => (
     </svg>
 )
 
-export const Sparkle = ({ size = 16, ...rest }) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...rest}>
-        <path d="M10.6 17.8 11.5 15.8c.8-1.8 2.2-3.2 3.9-4l2.4-1.1c.8-.3.8-1.5 0-1.8l-2.3-1c-1.8-.8-3.2-2.3-4-4.1L10.6 1.6c-.3-.8-1.4-.8-1.8 0L8 3.8c-.8 1.8-2.2 3.3-4 4.1l-2.3 1c-.8.3-.8 1.5 0 1.8L4 11.8c1.8.8 3.2 2.2 4 4l.9 2c.3.8 1.4.8 1.7 0ZM19.4 22.7l.2-.6c.4-1 1.2-1.8 2.2-2.2l.8-.4c.4-.2.4-.8 0-1l-.7-.3c-1-.5-1.8-1.3-2.3-2.3l-.2-.6c-.2-.4-.8-.4-1 0l-.2.6c-.4 1-1.2 1.9-2.3 2.3l-.7.3c-.4.2-.4.8 0 1l.8.4c1 .4 1.8 1.2 2.2 2.2l.2.6c.2.4.8.4 1 0Z" />
-    </svg>
-)
-
-export const Aurora = () => (
-    <div className="aurora" aria-hidden="true"><span /><span /><span /></div>
-)
-
 export const Brand = ({ to = '/' }) => (
     <Link to={to} className="brand">
         <span className="brand__mark" aria-hidden="true">iq</span>
@@ -55,7 +45,6 @@ export const Brand = ({ to = '/' }) => (
 
 export const PageLoader = ({ label = 'Loading…' }) => (
     <main className="page-loader">
-        <Aurora />
         <div className="page-loader__inner">
             <div className="page-loader__orb"><span className="spinner" /></div>
             <p>{label}</p>
@@ -134,34 +123,22 @@ export const useReveal = (deps = []) => {
 
 export const scoreTone = (score) => (score >= 80 ? 'high' : score >= 60 ? 'mid' : 'low')
 
-const TONE_COLORS = {
-    high: [ '#18b27a', '#b6f24c' ],
-    mid: [ '#f2a20c', '#ffd166' ],
-    low: [ '#ff5d4f', '#ff9a76' ],
-}
+const TONE_COLORS = { high: '#2f7d12', mid: '#c98500', low: '#d4442f' }
 
-// Gradient ring that fills up and counts to the score.
-export const ScoreRing = ({ score = 0, size = 160, stroke = 14, animate = true, label = true, tone: toneOverride }) => {
-    const shown = useCountUp(animate ? score : 0, 1600)
+// Ring that fills up and counts to the score.
+export const ScoreRing = ({ score = 0, size = 160, stroke = 10, animate = true, label = true, tone: toneOverride }) => {
+    const shown = useCountUp(animate ? score : 0, 1400)
     const value = animate ? shown : score
     const r = (size - stroke) / 2
     const c = 2 * Math.PI * r
     const tone = toneOverride || scoreTone(score)
-    const [ from, to ] = TONE_COLORS[ tone ]
-    const gid = `ring-${tone}-${size}`
     return (
         <div className={`score-ring score-ring--${tone}`} style={{ width: size, height: size }}>
             <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-                <defs>
-                    <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stopColor={from} />
-                        <stop offset="100%" stopColor={to} />
-                    </linearGradient>
-                </defs>
                 <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(20,24,15,0.08)" strokeWidth={stroke} />
                 <circle
                     cx={size / 2} cy={size / 2} r={r} fill="none"
-                    stroke={`url(#${gid})`} strokeWidth={stroke} strokeLinecap="round"
+                    stroke={TONE_COLORS[ tone ]} strokeWidth={stroke} strokeLinecap="round"
                     strokeDasharray={c}
                     strokeDashoffset={c - (c * value) / 100}
                     transform={`rotate(-90 ${size / 2} ${size / 2})`}

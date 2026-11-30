@@ -3,7 +3,7 @@ import '../style/interview.scss'
 import { useInterview } from '../hooks/useInterview.js'
 import { Link, useParams } from 'react-router'
 import Topbar from '../../../components/Topbar'
-import { Aurora, Icon, PageLoader, ScoreRing, Sparkle, Toast, timeAgo, useCountUp, useReveal, useToast } from '../../../components/ui'
+import { Icon, PageLoader, ScoreRing, Toast, timeAgo, useCountUp, useReveal, useToast } from '../../../components/ui'
 
 const NAV_ITEMS = [
     { id: 'technical', label: 'Technical', icon: 'code', key: '1' },
@@ -46,11 +46,10 @@ const useProgress = (id) => {
 }
 
 // ── Sub-components ────────────────────────────────────────────────────────────
-const StatTile = ({ icon, value, label, tone, i }) => {
+const StatTile = ({ value, label, tone, i }) => {
     const shown = useCountUp(value, 1100)
     return (
         <div className={`stat-tile stat-tile--${tone} rise`} style={{ '--i': i }}>
-            <span className="stat-tile__icon"><Icon name={icon} size={16} /></span>
             <strong>{shown}</strong>
             <span>{label}</span>
         </div>
@@ -68,11 +67,11 @@ const QuestionCard = ({ item, index, open, onToggle, practiced, onPractice, onCo
             <div className="q-card__inner">
                 <div className='q-card__body'>
                     <div className='q-card__section'>
-                        <span className='q-card__tag q-card__tag--intention'><Icon name="target" size={12} /> Why they ask</span>
+                        <span className='q-card__tag q-card__tag--intention'>Why they ask</span>
                         <p>{item.intention}</p>
                     </div>
                     <div className='q-card__section q-card__section--answer'>
-                        <span className='q-card__tag q-card__tag--answer'><Sparkle size={11} /> Model answer</span>
+                        <span className='q-card__tag q-card__tag--answer'>Model answer</span>
                         <p>{item.answer}</p>
                     </div>
                     <div className="q-card__actions">
@@ -272,7 +271,6 @@ const Interview = () => {
 
     return (
         <div className='interview-page'>
-            <Aurora />
             <Topbar />
 
             <main className='interview-main'>
@@ -280,18 +278,17 @@ const Interview = () => {
                 <section className={`report-hero glass rise tone-${report.matchScore >= 80 ? 'high' : report.matchScore >= 60 ? 'mid' : 'low'}`}>
                     <div className="report-hero__copy">
                         <Link to="/" className="back-link"><Icon name="arrowLeft" size={15} /> All plans</Link>
-                        <span className="eyebrow"><Sparkle size={12} /> Interview plan</span>
                         <h1>{report.title || 'Your interview plan'}</h1>
                         <p className="report-hero__date">Generated {timeAgo(report.createdAt)}</p>
                         <div className="report-hero__stats">
-                            <StatTile icon="code" value={technical.length} label="technical Qs" tone="violet" i={2} />
-                            <StatTile icon="chat" value={behavioral.length} label="behavioral Qs" tone="sky" i={3} />
-                            <StatTile icon="map" value={plan.length} label="prep days" tone="lime" i={4} />
-                            <StatTile icon="target" value={gaps.length} label="skill gaps" tone="coral" i={5} />
+                            <StatTile value={technical.length} label="technical Qs" tone="violet" i={2} />
+                            <StatTile value={behavioral.length} label="behavioral Qs" tone="sky" i={3} />
+                            <StatTile value={plan.length} label="prep days" tone="lime" i={4} />
+                            <StatTile value={gaps.length} label="skill gaps" tone="coral" i={5} />
                         </div>
                     </div>
                     <div className="report-hero__score">
-                        <ScoreRing score={report.matchScore} size={188} stroke={16} />
+                        <ScoreRing score={report.matchScore} size={168} stroke={10} />
                         <strong>{verdict.title}</strong>
                         <p>{verdict.text}</p>
                     </div>
@@ -316,9 +313,9 @@ const Interview = () => {
                     {/* ── Sidebar ── */}
                     <aside className='report-sidebar'>
                         <div className="side-card side-card--resume rise" style={{ '--i': 3 }}>
-                            <span className="side-card__kicker"><Sparkle size={12} /> Tailored for this role</span>
-                            <h3>Download a resume rewritten for this job</h3>
-                            <button onClick={handleDownload} className='button lime-button block' disabled={downloading}>
+                            <span className="side-card__kicker">Tailored resume</span>
+                            <h3>A version of your resume rewritten for this job.</h3>
+                            <button onClick={handleDownload} className='button primary-button block' disabled={downloading}>
                                 {downloading ? <><span className="spinner" /> Crafting PDF…</> : <><Icon name="download" size={16} /> Download resume</>}
                             </button>
                             {downloading && <p className="side-card__hint">This can take up to a minute.</p>}
