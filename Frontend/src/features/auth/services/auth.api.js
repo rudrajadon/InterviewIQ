@@ -6,61 +6,44 @@ const api = axios.create({
     withCredentials: true
 })
 
-export async function register({ username, email, password }) {
+const toError = (err, fallback) => new Error(err?.response?.data?.message || fallback)
 
+export async function register({ username, email, password }) {
     try {
         const response = await api.post('/api/auth/register', {
             username, email, password
         })
-
         return response.data
-
     } catch (err) {
-
-        console.log(err)
-
+        throw toError(err, "Could not create your account. Please try again.")
     }
-
 }
 
 export async function login({ email, password }) {
-
     try {
-
         const response = await api.post("/api/auth/login", {
             email, password
         })
-
         return response.data
-
     } catch (err) {
-        console.log(err)
+        throw toError(err, "Could not log you in. Please try again.")
     }
-
 }
 
 export async function logout() {
     try {
-
         const response = await api.get("/api/auth/logout")
-
         return response.data
-
-    } catch (err) {
-
+    } catch {
+        return null
     }
 }
 
 export async function getMe() {
-
     try {
-
         const response = await api.get("/api/auth/get-me")
-
         return response.data
-
-    } catch (err) {
-        console.log(err)
+    } catch {
+        return null
     }
-
 }

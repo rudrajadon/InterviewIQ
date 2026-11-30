@@ -63,23 +63,24 @@ export const useInterview = () => {
         return response?.interviewReports ?? []
     }
 
+    // Does not touch the shared loading flag, so the report stays on screen
+    // while the PDF is generated. Throws so the caller can show an error.
     const getResumePdf = async (interviewReportId) => {
-        setLoading(true)
         let response = null
         try {
             response = await generateResumePdf({ interviewReportId })
-            const url = window.URL.createObjectURL(new Blob([ response ], { type: "application/pdf" }))
-            const link = document.createElement("a")
-            link.href = url
-            link.setAttribute("download", `resume_${interviewReportId}.pdf`)
-            document.body.appendChild(link)
-            link.click()
-        }
-        catch (error) {
+        } catch (error) {
             console.log(error)
-        } finally {
-            setLoading(false)
+            throw new Error("Could not create the resume PDF. Please try again.")
         }
+        const url = window.URL.createObjectURL(new Blob([ response ], { type: "application/pdf" }))
+        const link = document.createElement("a")
+        link.href = url
+        link.setAttribute("download", `resume_${interviewReportId}.pdf`)
+        document.body.appendChild(link)
+        link.click()
+        link.remove()
+        setTimeout(() => window.URL.revokeObjectURL(url), 10000)
     }
 
     useEffect(() => {
