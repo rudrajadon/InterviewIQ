@@ -123,7 +123,8 @@ async function generateResumePdfController(req, res) {
         "Content-Disposition": `attachment; filename=resume_${interviewReportId}.pdf`
     })
 
-    res.send(pdfBuffer)
+    // puppeteer returns a Uint8Array; Express would serialize that as JSON, so send real bytes
+    res.send(Buffer.from(pdfBuffer))
 }
 
 module.exports = { generateInterViewReportController, getInterviewReportByIdController, getAllInterviewReportsController, generateResumePdfController }
