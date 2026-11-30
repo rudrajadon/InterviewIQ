@@ -22,6 +22,10 @@
   ],
   "rewrites": [
     {
+      "source": "/interviewiq/api/:path*/",
+      "destination": "/api/index"
+    },
+    {
       "source": "/interviewiq/api/:path*",
       "destination": "/api/index"
     },
