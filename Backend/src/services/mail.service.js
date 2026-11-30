@@ -39,12 +39,12 @@ function smtp() {
 
 const COPY = {
     verify: {
-        subject: (code) => `${code} is your InterviewIQ verification code`,
+        subject: () => "Confirm your InterviewIQ email",
         heading: "Confirm your email",
         body: "Enter this code to finish creating your InterviewIQ account."
     },
     reset: {
-        subject: (code) => `${code} is your InterviewIQ password reset code`,
+        subject: () => "Reset your InterviewIQ password",
         heading: "Reset your password",
         body: "Enter this code to choose a new password for your InterviewIQ account."
     }
