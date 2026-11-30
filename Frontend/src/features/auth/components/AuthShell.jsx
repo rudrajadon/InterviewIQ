@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Aurora, Brand, Icon, ScoreRing, Sparkle } from '../../../components/ui'
+import { Brand, ScoreRing } from '../../../components/ui'
 
 const DEMO_QUESTIONS = [
     'Walk me through how you would design a rate limiter.',
@@ -32,12 +32,9 @@ const PreviewCard = () => {
     return (
         <div className="auth-preview" aria-hidden="true">
             <div className="auth-preview__card">
-                <div className="auth-preview__head">
-                    <span className="auth-preview__dots"><i /><i /><i /></span>
-                    <span className="mono">report.preview</span>
-                </div>
+                <div className="auth-preview__head">Sample report</div>
                 <div className="auth-preview__body">
-                    <ScoreRing key={i} score={DEMO_SCORES[ i ]} size={112} stroke={11} />
+                    <ScoreRing key={i} score={DEMO_SCORES[ i ]} size={104} stroke={8} />
                     <div className="auth-preview__meta">
                         <span className="auth-preview__kicker">Likely question</span>
                         <p className="auth-preview__q"><Typer key={i} text={DEMO_QUESTIONS[ i ]} /></p>
@@ -49,23 +46,25 @@ const PreviewCard = () => {
                     </div>
                 </div>
             </div>
-            <div className="auth-preview__float auth-preview__float--a"><Icon name="map" size={14} /> 7-day prep plan</div>
-            <div className="auth-preview__float auth-preview__float--b"><Icon name="download" size={14} /> Tailored resume PDF</div>
         </div>
     )
 }
 
 const AuthShell = ({ title, subtitle, children, footer }) => (
     <div className="auth-page">
-        <Aurora />
         <section className="auth-hero">
             <Brand />
             <div className="auth-hero__copy rise">
-                <span className="eyebrow"><Sparkle size={12} /> AI interview coach</span>
-                <h1>Walk into every interview <span className="shimmer-text">already prepared.</span></h1>
+                <span className="eyebrow">Interview prep, built around one job</span>
+                <h1>Walk into every interview <span className="mark">already prepared.</span></h1>
                 <p>Drop in your resume and the job description. Get your match score, the questions you'll likely face with model answers, your skill gaps and a day-by-day plan.</p>
             </div>
             <PreviewCard />
+            <ol className="auth-hero__list">
+                <li><b>01</b> Match score against the role</li>
+                <li><b>02</b> Likely questions, with model answers</li>
+                <li><b>03</b> Day-by-day prep plan and a tailored resume</li>
+            </ol>
         </section>
 
         <section className="auth-panel">

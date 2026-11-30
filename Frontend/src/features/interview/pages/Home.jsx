@@ -4,7 +4,7 @@ import { useInterview } from '../hooks/useInterview.js'
 import { useNavigate } from 'react-router'
 import { useAuth } from '../../auth/hooks/useAuth'
 import Topbar from '../../../components/Topbar'
-import { Aurora, Icon, ScoreRing, Sparkle, timeAgo, useToast, Toast } from '../../../components/ui'
+import { Icon, ScoreRing, timeAgo, useToast, Toast } from '../../../components/ui'
 
 const MAX_RESUME_BYTES = 3 * 1024 * 1024
 const JD_LIMIT = 5000
@@ -54,13 +54,8 @@ const GeneratingOverlay = () => {
     return (
         <div className="gen-overlay" role="status" aria-live="polite">
             <div className="gen-card">
-                <div className="gen-orbit" aria-hidden="true">
-                    <span className="gen-orbit__core"><Sparkle size={26} /></span>
-                    <span className="gen-orbit__ring gen-orbit__ring--1"><i /></span>
-                    <span className="gen-orbit__ring gen-orbit__ring--2"><i /></span>
-                    <span className="gen-orbit__ring gen-orbit__ring--3"><i /></span>
-                </div>
-                <h2>Crafting your interview plan</h2>
+                <span className="gen-card__spinner"><span className="spinner" /></span>
+                <h2>Building your interview plan</h2>
                 <p className="gen-card__sub"><span className="mono">{seconds}s</span> · usually about 30 seconds</p>
                 <div className="gen-progress"><span style={{ width: `${pct}%` }} /></div>
                 <ul className="gen-steps">
@@ -159,15 +154,14 @@ const Home = () => {
 
     return (
         <div className='home-page'>
-            <Aurora />
             <Topbar />
             {generating && <GeneratingOverlay />}
 
             <main className='home-main'>
                 {/* Hero */}
                 <header className='page-header rise'>
-                    <span className="eyebrow"><Sparkle size={12} /> {firstName ? `Hey ${firstName}, let's prep` : "Let's prep"}</span>
-                    <h1>Create your custom <span className='shimmer-text'>interview plan</span></h1>
+                    <span className="eyebrow">{firstName ? `Hey ${firstName}, let's prep.` : "Let's prep."}</span>
+                    <h1>Create your custom <span className='mark'>interview plan</span></h1>
                     <p>Our AI reads the job and your profile, then builds a winning strategy: match score, likely questions with model answers, skill gaps and a prep roadmap.</p>
                     <ol className="stepper">
                         {steps.map((s, i) => (
@@ -183,7 +177,7 @@ const Home = () => {
                 <div className='builder'>
                     <section className='panel glass rise' style={{ '--i': 1 }}>
                         <div className='panel__header'>
-                            <span className='panel__icon panel__icon--violet'><Icon name="briefcase" /></span>
+                            <span className='panel__num'>1</span>
                             <div>
                                 <h2>Target job description</h2>
                                 <p>Paste the full posting. More detail, sharper questions.</p>
@@ -213,7 +207,7 @@ const Home = () => {
 
                     <section className='panel glass rise' style={{ '--i': 2 }}>
                         <div className='panel__header'>
-                            <span className='panel__icon panel__icon--lime'><Icon name="user" /></span>
+                            <span className='panel__num'>2</span>
                             <div>
                                 <h2>Your profile</h2>
                                 <p>Resume, a quick summary, or both.</p>
@@ -282,9 +276,9 @@ const Home = () => {
                         </div>
                     </div>
                     {error && <p key={error} className='form-error' role='alert'>{error}</p>}
-                    <button onClick={handleGenerateReport} className={`button lime-button generate-btn ${hasJob && hasProfile ? 'is-ready' : ''}`} disabled={generating}>
-                        <Sparkle size={16} />
+                    <button onClick={handleGenerateReport} className='button primary-button generate-btn' disabled={generating}>
                         Generate my interview strategy
+                        <Icon name="arrowRight" size={16} />
                     </button>
                 </div>
 

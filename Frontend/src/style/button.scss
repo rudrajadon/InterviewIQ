@@ -1,91 +1,76 @@
 .button {
-    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.55rem;
-    border: none;
+    gap: 0.5rem;
+    border: 1px solid transparent;
     outline: none;
-    padding: 0.8rem 1.4rem;
-    border-radius: 999px;
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--radius-sm);
     cursor: pointer;
     font-weight: 600;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     letter-spacing: -0.01em;
     text-decoration: none;
     white-space: nowrap;
-    overflow: hidden;
-    isolation: isolate;
-    transition: transform 0.35s var(--spring), box-shadow 0.3s ease, background-color 0.2s ease, color 0.2s ease, opacity 0.2s;
-
-    &:hover {
-        transform: translateY(-2px);
-    }
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.15s;
 
     &:active {
-        transform: translateY(0) scale(0.96);
+        transform: translateY(1px);
     }
 
     &:disabled {
         cursor: not-allowed;
-        opacity: 0.65;
+        opacity: 0.6;
         transform: none;
     }
 
-    // ink + lime, like the portfolio
+    svg {
+        transition: transform 0.25s var(--ease);
+    }
+
+    &:hover svg {
+        transform: translateX(2px);
+    }
+
     &.primary-button {
         background-color: var(--ink);
         color: #fff;
-        box-shadow: 0 10px 24px -10px rgba(20, 24, 15, 0.6);
 
         svg {
             color: var(--lime);
         }
 
-        // sweeping lime shine on hover
-        &::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            z-index: -1;
-            background: linear-gradient(110deg, transparent 30%, rgba(182, 242, 76, 0.35) 50%, transparent 70%);
-            transform: translateX(-120%);
-            transition: transform 0.8s var(--ease);
-        }
-
-        &:hover::before {
-            transform: translateX(120%);
-        }
-
         &:hover {
-            box-shadow: 0 16px 30px -12px rgba(20, 24, 15, 0.7);
+            background-color: #262c1f;
         }
     }
 
     &.lime-button {
         background-color: var(--lime);
         color: var(--ink);
-        box-shadow: 0 10px 24px -12px rgba(47, 125, 18, 0.7);
 
         &:hover {
-            background-color: #c4f76a;
+            background-color: #a8e63c;
         }
     }
 
     &.ghost-button {
         background-color: var(--card);
         color: var(--ink);
-        border: 1px solid var(--line);
-        backdrop-filter: blur(8px);
+        border-color: var(--line);
 
         &:hover {
             border-color: var(--line-strong);
-            background-color: #fff;
+        }
+
+        &:hover svg {
+            transform: none;
         }
     }
 
     &.small {
-        padding: 0.5rem 0.9rem;
+        padding: 0.45rem 0.8rem;
         font-size: 0.8rem;
     }
 
@@ -95,24 +80,19 @@
 }
 
 .icon-button {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
     display: inline-grid;
     place-items: center;
-    border-radius: 50%;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--line);
     background: var(--card);
     cursor: pointer;
     color: var(--ink-2);
-    transition: transform 0.3s var(--spring), background-color 0.2s, color 0.2s;
+    transition: border-color 0.2s, color 0.2s;
 
     &:hover {
-        transform: scale(1.08);
-        background: #fff;
+        border-color: var(--line-strong);
         color: var(--ink);
-    }
-
-    &:active {
-        transform: scale(0.92);
     }
 }
