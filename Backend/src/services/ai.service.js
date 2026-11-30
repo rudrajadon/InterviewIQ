@@ -6,7 +6,8 @@ async function launchBrowser() {
     if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
         const chromiumModule = await import("@sparticuz/chromium")
         const chromium = chromiumModule.default || chromiumModule
-        const puppeteer = require("puppeteer-core")
+        const puppeteerModule = await import("puppeteer-core")
+        const puppeteer = puppeteerModule.default || puppeteerModule
         return puppeteer.launch({
             args: chromium.args,
             executablePath: await chromium.executablePath(),
@@ -74,7 +75,7 @@ async function generateInterviewReport({ resume, selfDescription, jobDescription
 async function generatePdfFromHtml(htmlContent) {
     const browser = await launchBrowser()
     const page = await browser.newPage();
-    await page.setContent(htmlContent, { waitUntil: "networkidle0" })
+    await page.setContent(htmlContent, { waitUntil: "load", timeout: 20000 })
 
     const pdfBuffer = await page.pdf({
         format: "A4", margin: {
@@ -91,6 +92,8 @@ async function generatePdfFromHtml(htmlContent) {
 }
 
 async function generateResumePdf({ resume, selfDescription, jobDescription }) {
+
+    const startedAt = Date.now()
 
     const resumePdfSchema = z.object({
         html: z.string().describe("The HTML content of the resume which can be converted to PDF using any library like puppeteer")
@@ -115,13 +118,17 @@ async function generateResumePdf({ resume, selfDescription, jobDescription }) {
         config: {
             responseMimeType: "application/json",
             responseSchema: zodToJsonSchema(resumePdfSchema),
+            // writing the resume HTML does not need deep reasoning; this keeps it well inside the server time limit
+            thinkingConfig: { thinkingLevel: "LOW" },
         }
     })
 
 
+    console.log(`Resume HTML generated in ${Date.now() - startedAt} ms`)
     const jsonContent = JSON.parse(response.text)
 
     const pdfBuffer = await generatePdfFromHtml(jsonContent.html)
+    console.log(`Resume PDF ready in ${Date.now() - startedAt} ms`)
 
     return pdfBuffer
 
