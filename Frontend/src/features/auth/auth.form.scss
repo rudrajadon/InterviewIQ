@@ -329,3 +329,26 @@
         margin-bottom: auto;
     }
 }
+
+// ── Phones and tablets: one static screen, no scrolling ─────────────────────
+// dvh tracks the visible area as Safari's toolbars show and hide.
+@media (max-width: 920px) and (min-height: 480px) {
+    .auth-page {
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .auth-panel {
+        min-height: 0;
+        padding: 1.25rem 1rem;
+    }
+}
+
+// iOS zooms into any field with text smaller than 16px when it is tapped.
+@media (max-width: 920px) {
+    .field input {
+        font-size: 16px;
+    }
+}

@@ -757,3 +757,10 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+// iOS zooms into any field with text smaller than 16px when it is tapped.
+@media (max-width: 920px) {
+    .panel__textarea {
+        font-size: 16px;
+    }
+}
