@@ -3,7 +3,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
-    "api/index.js": { "memory": 2048, "maxDuration": 120 }
+    "api/index.js": { "maxDuration": 120 }
   },
   "redirects": [
     { "source": "/", "destination": "/interviewiq/", "permanent": false },
