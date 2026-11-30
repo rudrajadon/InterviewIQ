@@ -22,6 +22,57 @@ const ai = new GoogleGenAI({
     apiKey: process.env.GOOGLE_GENAI_API_KEY
 })
 
+/*
+ * Gemini calls get a hard time limit and one fallback model, so a slow or
+ * unavailable model can never leave the user on the loading screen until the
+ * serverless function itself is killed (300 s on Vercel).
+ */
+const MODELS = [
+    { model: "gemini-3-flash-preview", thinkingConfig: { thinkingLevel: "LOW" } },
+    { model: "gemini-flash-latest", thinkingConfig: { thinkingBudget: 1024 } },
+]
+const CALL_TIMEOUT_MS = Number(process.env.AI_TIMEOUT_MS) || 110 * 1000
+
+async function generateJson({ prompt, schema, label }) {
+    let lastError
+    for (const { model, thinkingConfig } of MODELS) {
+        const startedAt = Date.now()
+        const controller = new AbortController()
+        let timer
+        try {
+            const call = ai.models.generateContent({
+                model,
+                contents: prompt,
+                config: {
+                    responseMimeType: "application/json",
+                    responseSchema: zodToJsonSchema(schema),
+                    thinkingConfig,
+                    abortSignal: controller.signal,
+                }
+            })
+            const timeout = new Promise((_, reject) => {
+                timer = setTimeout(() => {
+                    controller.abort()
+                    reject(new Error(`timed out after ${CALL_TIMEOUT_MS / 1000}s`))
+                }, CALL_TIMEOUT_MS)
+            })
+            const response = await Promise.race([ call, timeout ])
+            const data = JSON.parse(response.text)
+            console.log(`${label}: ${model} answered in ${Date.now() - startedAt} ms`)
+            return data
+        } catch (err) {
+            lastError = err
+            console.error(`${label}: ${model} failed after ${Date.now() - startedAt} ms:`, err?.message || err)
+        } finally {
+            clearTimeout(timer)
+        }
+    }
+    const err = new Error("The AI is taking too long right now. Please try again in a minute.")
+    err.status = 503
+    err.cause = lastError
+    throw err
+}
+
 
 const interviewReportSchema = z.object({
     matchScore: z.number().describe("A score between 0 and 100 indicating how well the candidate's profile matches the job describe"),
@@ -56,16 +107,7 @@ async function generateInterviewReport({ resume, selfDescription, jobDescription
                         Job Description: ${jobDescription}
 `
 
-    const response = await ai.models.generateContent({
-        model: "gemini-3-flash-preview",
-        contents: prompt,
-        config: {
-            responseMimeType: "application/json",
-            responseSchema: zodToJsonSchema(interviewReportSchema),
-        }
-    })
-
-    return JSON.parse(response.text)
+    return generateJson({ prompt, schema: interviewReportSchema, label: "Interview report" })
 
 
 }
@@ -112,20 +154,7 @@ async function generateResumePdf({ resume, selfDescription, jobDescription }) {
                         The resume should not be so lengthy, it should ideally be 1-2 pages long when converted to PDF. Focus on quality rather than quantity and make sure to include all the relevant information that can increase the candidate's chances of getting an interview call for the given job description.
                     `
 
-    const response = await ai.models.generateContent({
-        model: "gemini-3-flash-preview",
-        contents: prompt,
-        config: {
-            responseMimeType: "application/json",
-            responseSchema: zodToJsonSchema(resumePdfSchema),
-            // writing the resume HTML does not need deep reasoning; this keeps it well inside the server time limit
-            thinkingConfig: { thinkingLevel: "LOW" },
-        }
-    })
-
-
-    console.log(`Resume HTML generated in ${Date.now() - startedAt} ms`)
-    const jsonContent = JSON.parse(response.text)
+    const jsonContent = await generateJson({ prompt, schema: resumePdfSchema, label: "Resume HTML" })
 
     const pdfBuffer = await generatePdfFromHtml(jsonContent.html)
     console.log(`Resume PDF ready in ${Date.now() - startedAt} ms`)

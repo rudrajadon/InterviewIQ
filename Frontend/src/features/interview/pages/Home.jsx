@@ -56,7 +56,7 @@ const GeneratingOverlay = () => {
             <div className="gen-card">
                 <span className="gen-card__spinner"><span className="spinner" /></span>
                 <h2>Building your interview plan</h2>
-                <p className="gen-card__sub"><span className="mono">{seconds}s</span> · usually about 30 seconds</p>
+                <p className="gen-card__sub"><span className="mono">{seconds}s</span> · {seconds < 45 ? 'usually about 30 seconds' : 'taking longer than usual, hang tight'}</p>
                 <div className="gen-progress"><span style={{ width: `${pct}%` }} /></div>
                 <ul className="gen-steps">
                     {GEN_STEPS.map((s, i) => (

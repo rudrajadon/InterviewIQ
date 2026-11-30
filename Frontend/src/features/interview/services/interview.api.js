@@ -19,7 +19,9 @@ export const generateInterviewReport = async ({ jobDescription, selfDescription,
     const response = await api.post("/api/interview", formData, {
         headers: {
             "Content-Type": "multipart/form-data"
-        }
+        },
+        // the server gives up on the AI well before this; it only guards against a dropped connection
+        timeout: 4 * 60 * 1000
     })
 
     return response.data

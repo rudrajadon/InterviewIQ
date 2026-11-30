@@ -25,6 +25,7 @@ export const useInterview = () => {
             console.log(error)
             const message = error?.response?.data?.message
                 || (error?.response?.status === 413 ? "That file is too large. Please upload a PDF under 3 MB." : null)
+                || (error?.code === "ECONNABORTED" || error?.response?.status === 504 ? "This took too long. Please try again in a minute." : null)
                 || "Could not generate the report. Please try again."
             throw new Error(message)
         } finally {
