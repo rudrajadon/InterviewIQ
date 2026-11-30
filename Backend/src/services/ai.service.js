@@ -4,7 +4,7 @@ const { zodToJsonSchema } = require("zod-to-json-schema")
 
 async function launchBrowser() {
     if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
-        const chromiumModule = require("@sparticuz/chromium")
+        const chromiumModule = await import("@sparticuz/chromium")
         const chromium = chromiumModule.default || chromiumModule
         const puppeteer = require("puppeteer-core")
         return puppeteer.launch({
