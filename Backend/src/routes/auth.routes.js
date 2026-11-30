@@ -6,26 +6,58 @@ const authRouter = Router()
 
 /**
  * @route POST /api/auth/register
- * @description Register a new user
+ * @description Create an unconfirmed account and email a 6-digit code
  * @access Public
  */
 authRouter.post("/register", authController.registerUserController)
 
 
 /**
+ * @route POST /api/auth/verify-email
+ * @description Confirm the emailed code ({ email, code }) and start a session
+ * @access Public
+ */
+authRouter.post("/verify-email", authController.verifyEmailController)
+
+
+/**
+ * @route POST /api/auth/resend-code
+ * @description Send a fresh code ({ email, purpose: "verify" | "reset" })
+ * @access Public
+ */
+authRouter.post("/resend-code", authController.resendCodeController)
+
+
+/**
  * @route POST /api/auth/login
- * @description login user with email and password
+ * @description login user with email and password (403 + needsVerification when the email isn't confirmed)
  * @access Public
  */
 authRouter.post("/login", authController.loginUserController)
 
 
 /**
- * @route GET /api/auth/logout
+ * @route POST /api/auth/forgot-password
+ * @description Email a password reset code ({ email })
+ * @access Public
+ */
+authRouter.post("/forgot-password", authController.forgotPasswordController)
+
+
+/**
+ * @route POST /api/auth/reset-password
+ * @description Set a new password with the emailed code ({ email, code, password }) and start a session
+ * @access Public
+ */
+authRouter.post("/reset-password", authController.resetPasswordController)
+
+
+/**
+ * @route POST /api/auth/logout
  * @description clear token from user cookie and add the token in blacklist
  * @access public
  */
-authRouter.get("/logout", authController.logoutUserController)
+authRouter.post("/logout", authController.logoutUserController)
 
 
 /**

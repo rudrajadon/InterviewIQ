@@ -5,17 +5,7 @@ import { useAuth } from '../hooks/useAuth'
 import AuthShell from '../components/AuthShell'
 import Field from '../components/Field'
 import { Icon, PageLoader } from '../../../components/ui'
-
-const strengthOf = (pw) => {
-    let s = 0
-    if (pw.length >= 6) s++
-    if (pw.length >= 10) s++
-    if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) s++
-    if (/\d/.test(pw) && /[^A-Za-z0-9]/.test(pw)) s++
-    return s
-}
-
-const STRENGTH_LABELS = [ 'Too short', 'Weak', 'Okay', 'Good', 'Strong' ]
+import { passwordProblem, strengthOf, STRENGTH_LABELS } from '../password'
 
 const Register = () => {
 
@@ -31,11 +21,17 @@ const Register = () => {
     const handleSubmit = async (e) => {
         e.preventDefault()
         setError("")
+        if (!/^[a-zA-Z0-9_.]{3,30}$/.test(username.trim())) {
+            return setError("Username must be 3 to 30 characters: letters, numbers, dots or underscores.")
+        }
+        const problem = passwordProblem(password)
+        if (problem) return setError(problem)
         setSubmitting(true)
-        const result = await handleRegister({ username, email, password })
+        const result = await handleRegister({ username: username.trim(), email, password })
         setSubmitting(false)
-        if (result.ok) navigate("/")
-        else setError(result.message)
+        if (result.ok || result.needsVerification) {
+            navigate(`/verify-email?email=${encodeURIComponent(result.email || email)}`)
+        } else setError(result.message)
     }
 
     if (loading && !submitting) return <PageLoader label="Checking your session…" />
@@ -46,7 +42,7 @@ const Register = () => {
     return (
         <AuthShell
             title="Create your account"
-            subtitle="It takes 20 seconds. Your first plan is a minute away."
+            subtitle="We'll email you a code to confirm it's really you."
             footer={<p>Already have an account? <Link to="/login">Log in</Link></p>}
         >
             <form onSubmit={handleSubmit} className="auth-form">

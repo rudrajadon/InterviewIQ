@@ -19,7 +19,7 @@ InterviewIQ turns a job description and your resume into an interview prep plan.
 - **Practice tools.** Expand any question to see the intention and model answer, copy the answer, and mark it as practiced. Road map tasks can be ticked off. Progress is saved per report in the browser.
 - **Tailored resume PDF.** The AI writes an HTML resume aimed at the job, and Puppeteer renders it to PDF.
 - **History.** Every report you generate is saved to your account and listed on the home page.
-- **Accounts.** Register and log in with email and password. Passwords are hashed with bcrypt, sessions are JWTs in HTTP-only cookies, and logging out blacklists the token.
+- **Accounts.** Sign up with email and password, then confirm the email with a 6-digit code before the account works. Forgot-password resets with a code too. Passwords are hashed with bcrypt, codes are stored only as keyed hashes and expire in 15 minutes, logins lock for 15 minutes after 8 wrong passwords, sessions are 7-day JWTs in HTTP-only cookies, logging out blacklists the token, and a password reset signs out every other device.
 
 | New plan | Road map |
 | --- | --- |
@@ -33,7 +33,7 @@ InterviewIQ turns a job description and your resume into an interview prep plan.
 | **Backend** | Node.js, Express 5, Mongoose (MongoDB), Multer, Zod |
 | **AI** | Google Gemini via `@google/genai` |
 | **PDF** | `pdf-parse` to read resumes; Puppeteer to write them (`puppeteer-core` + `@sparticuz/chromium` on Vercel) |
-| **Auth** | JWT in HTTP-only cookies, bcryptjs, token blacklist |
+| **Auth** | Email codes (Nodemailer or Resend), JWT in HTTP-only cookies, bcryptjs, token blacklist |
 | **Hosting** | Vercel (static site + one serverless function), MongoDB Atlas |
 
 ## Project structure
@@ -97,8 +97,13 @@ Put these in `Backend/.env` for local development, or in the Vercel project sett
 | `MONGO_URI` | yes | MongoDB connection string. On Atlas, allow `0.0.0.0/0` under Network Access when deploying to Vercel, since Vercel has no fixed IP. |
 | `JWT_SECRET` | yes | Any long random string, used to sign session tokens. |
 | `GOOGLE_GENAI_API_KEY` | yes | Google Gemini API key. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | yes in production (or Resend below) | Mail server for sign-in codes. For Gmail: `smtp.gmail.com`, `465`, your Gmail address, and a Google [app password](https://myaccount.google.com/apppasswords) (needs 2-step verification). |
+| `RESEND_API_KEY` + `MAIL_FROM` | alternative to SMTP | Send codes through [Resend](https://resend.com) instead. `MAIL_FROM` must be on a domain verified in Resend, e.g. `InterviewIQ <no-reply@rudrajadon.in>`. |
+| `MAIL_FROM` | no | Sender shown on the emails. Defaults to `InterviewIQ <SMTP_USER>`. |
 | `PORT` | no | Local backend port. Defaults to `3000`. |
 | `CORS_ORIGIN` | no | Comma-separated allowed origins, only needed when the frontend is served from another origin. Defaults to `http://localhost:5173`. |
+
+Without any mail settings, local development prints each code in the backend terminal instead of emailing it. Production refuses to send codes until mail is set up.
 
 The frontend also reads an optional `VITE_API_URL` if you want it to call an API on a different origin.
 
@@ -108,9 +113,13 @@ All routes are served under `/api` (and also under `/interviewiq/api` in product
 
 | Method | Route | Description |
 | --- | --- | --- |
-| `POST` | `/api/auth/register` | Create an account (`username`, `email`, `password`) |
-| `POST` | `/api/auth/login` | Log in (`email`, `password`) |
-| `GET` | `/api/auth/logout` | Log out and blacklist the token |
+| `POST` | `/api/auth/register` | Create an unconfirmed account and email a code (`username`, `email`, `password`) |
+| `POST` | `/api/auth/verify-email` | Confirm the code and start a session (`email`, `code`) |
+| `POST` | `/api/auth/resend-code` | Send a new code (`email`, `purpose`: `verify` or `reset`) |
+| `POST` | `/api/auth/login` | Log in (`email`, `password`). Answers `403` with `needsVerification` if the email isn't confirmed yet |
+| `POST` | `/api/auth/forgot-password` | Email a reset code (`email`) |
+| `POST` | `/api/auth/reset-password` | Set a new password with the code (`email`, `code`, `password`) |
+| `POST` | `/api/auth/logout` | Log out and blacklist the token |
 | `GET` | `/api/auth/get-me` | Current user, or `{ user: null }` when signed out |
 | `POST` | `/api/interview` 🔒 | Generate a report. Multipart form: `jobDescription`, `selfDescription`, `resume` (PDF) |
 | `GET` | `/api/interview` 🔒 | List your reports |
