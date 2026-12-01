@@ -23,24 +23,46 @@ const ai = new GoogleGenAI({
 })
 
 /*
- * Gemini calls get a hard time limit and one fallback model, so a slow or
- * unavailable model can never leave the user on the loading screen until the
- * serverless function itself is killed (300 s on Vercel).
+ * Gemini models are often overloaded (HTTP 503 "high demand") or slow, and
+ * which one is affected changes from day to day. So each call walks a chain
+ * of models: every attempt gets its own time limit, an overloaded or missing
+ * model is skipped right away, and the whole chain stays inside one overall
+ * budget so the user gets an answer (or a clear error) well before the
+ * serverless function is killed (300 s on Vercel) or the browser gives up
+ * (240 s).
  */
 const MODELS = [
-    { model: "gemini-3-flash-preview", thinkingConfig: { thinkingLevel: "LOW" } },
-    { model: "gemini-flash-latest", thinkingConfig: { thinkingBudget: 1024 } },
+    { model: "gemini-2.5-flash", thinkingConfig: { thinkingBudget: 0 }, timeoutMs: 60 * 1000 },
+    { model: "gemini-flash-latest", thinkingConfig: { thinkingBudget: 512 }, timeoutMs: 60 * 1000 },
+    { model: "gemini-flash-lite-latest", thinkingConfig: { thinkingBudget: 0 }, timeoutMs: 45 * 1000 },
+    { model: "gemini-2.5-flash-lite", thinkingConfig: { thinkingBudget: 0 }, timeoutMs: 45 * 1000 },
+    { model: "gemini-3-flash-preview", thinkingConfig: { thinkingLevel: "LOW" }, timeoutMs: 60 * 1000 },
 ]
-const CALL_TIMEOUT_MS = Number(process.env.AI_TIMEOUT_MS) || 110 * 1000
+const TOTAL_BUDGET_MS = Number(process.env.AI_TOTAL_BUDGET_MS) || 220 * 1000
+const MIN_ATTEMPT_MS = 15 * 1000
+
+function withTimeout(promise, ms, controller) {
+    let timer
+    const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => {
+            controller.abort()
+            reject(new Error(`timed out after ${Math.round(ms / 1000)}s`))
+        }, ms)
+    })
+    return Promise.race([ promise, timeout ]).finally(() => clearTimeout(timer))
+}
 
 async function generateJson({ prompt, schema, label }) {
-    let lastError
-    for (const { model, thinkingConfig } of MODELS) {
+    const deadline = Date.now() + TOTAL_BUDGET_MS
+    const errors = []
+    for (const { model, thinkingConfig, timeoutMs } of MODELS) {
+        const remaining = deadline - Date.now()
+        if (remaining < MIN_ATTEMPT_MS) break
+        const limit = Math.min(timeoutMs, remaining)
         const startedAt = Date.now()
         const controller = new AbortController()
-        let timer
         try {
-            const call = ai.models.generateContent({
+            const response = await withTimeout(ai.models.generateContent({
                 model,
                 contents: prompt,
                 config: {
@@ -49,27 +71,19 @@ async function generateJson({ prompt, schema, label }) {
                     thinkingConfig,
                     abortSignal: controller.signal,
                 }
-            })
-            const timeout = new Promise((_, reject) => {
-                timer = setTimeout(() => {
-                    controller.abort()
-                    reject(new Error(`timed out after ${CALL_TIMEOUT_MS / 1000}s`))
-                }, CALL_TIMEOUT_MS)
-            })
-            const response = await Promise.race([ call, timeout ])
+            }), limit, controller)
             const data = JSON.parse(response.text)
             console.log(`${label}: ${model} answered in ${Date.now() - startedAt} ms`)
             return data
         } catch (err) {
-            lastError = err
-            console.error(`${label}: ${model} failed after ${Date.now() - startedAt} ms:`, err?.message || err)
-        } finally {
-            clearTimeout(timer)
+            const message = String(err?.message || err)
+            errors.push(`${model}: ${message.slice(0, 200)}`)
+            console.error(`${label}: ${model} failed after ${Date.now() - startedAt} ms:`, message)
         }
     }
-    const err = new Error("The AI is taking too long right now. Please try again in a minute.")
+    console.error(`${label}: every model failed`, errors)
+    const err = new Error("The AI service is busy right now. Please try again in a minute.")
     err.status = 503
-    err.cause = lastError
     throw err
 }
 
